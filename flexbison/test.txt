@@ -1,0 +1,4 @@
+tempo 120
+key Bb
+time 4/4
+| 1C5 1D5 1E5 1r | 1F5 2G5 1A5 ||
