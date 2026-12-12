@@ -3,13 +3,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int yylex(void);
-
-void yyerror(const char *message) {
-    fprintf(stderr, "error: %s\n", message);
-}
+extern int yylex(void);
+void yyerror(const char *s);
 
 %}
+
+%define parse.error detailed
+
+%locations
 
 %union {
     int number;
@@ -97,6 +98,11 @@ integer:
     ;
 
 %%
+
+void yyerror(const char *s) {
+    fprintf(stderr, "Error at line %d, column %d: %s\n",
+            yylloc.first_line, yylloc.first_column, s);
+}
 
 int main(void) {
     return yyparse();

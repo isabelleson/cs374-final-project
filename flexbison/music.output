@@ -4,12 +4,12 @@ Grammar
 
     1 sheet: tempo key_signature time_signature measure_list DOUBLE_BAR
 
-    2 key_signature: KEY pitch accidental
+    2 tempo: ε
+    3      | TEMPO integer
 
-    3 time_signature: TIME integer '/' integer
+    4 key_signature: KEY pitch accidental
 
-    4 tempo: ε
-    5      | TEMPO integer
+    5 time_signature: TIME integer '/' integer
 
     6 measure_list: '|' measure
     7             | measure_list '|' measure
@@ -44,14 +44,14 @@ Terminals, with rules where they appear
 
     $end (0) 0
     '#' (35) 19
-    '/' (47) 3
+    '/' (47) 5
     'b' (98) 20
     'n' (110) 21
     '|' (124) 6 7
     error (256)
-    KEY (258) 2
-    TIME (259) 3
-    TEMPO (260) 5
+    KEY (258) 4
+    TIME (259) 5
+    TEMPO (260) 3
     DOUBLE_BAR (261) 1
     REST (262) 14
     NUM <number> (263) 15 17 22
@@ -65,14 +65,14 @@ Nonterminals, with rules where they appear
     sheet (16)
         on left: 1
         on right: 0
-    key_signature (17)
-        on left: 2
+    tempo (17)
+        on left: 2 3
         on right: 1
-    time_signature (18)
-        on left: 3
+    key_signature (18)
+        on left: 4
         on right: 1
-    tempo (19)
-        on left: 4 5
+    time_signature (19)
+        on left: 5
         on right: 1
     measure_list (20)
         on left: 6 7
@@ -97,13 +97,13 @@ Nonterminals, with rules where they appear
         on right: 13 14
     pitch (27)
         on left: 16
-        on right: 2 13
+        on right: 4 13
     octave (28)
         on left: 17
         on right: 13
     accidental (29)
         on left: 18 19 20 21
-        on right: 2 13
+        on right: 4 13
     integer <number> (30)
         on left: 22
         on right: 3 5
@@ -115,7 +115,7 @@ State 0
 
     TEMPO  shift, and go to state 1
 
-    $default  reduce using rule 4 (tempo)
+    $default  reduce using rule 2 (tempo)
 
     sheet  go to state 2
     tempo  go to state 3
@@ -123,7 +123,7 @@ State 0
 
 State 1
 
-    5 tempo: TEMPO • integer
+    3 tempo: TEMPO • integer
 
     NUM  shift, and go to state 4
 
@@ -155,9 +155,9 @@ State 4
 
 State 5
 
-    5 tempo: TEMPO integer •
+    3 tempo: TEMPO integer •
 
-    $default  reduce using rule 5 (tempo)
+    $default  reduce using rule 3 (tempo)
 
 
 State 6
@@ -169,7 +169,7 @@ State 6
 
 State 7
 
-    2 key_signature: KEY • pitch accidental
+    4 key_signature: KEY • pitch accidental
 
     PITCH  shift, and go to state 9
 
@@ -194,7 +194,7 @@ State 9
 
 State 10
 
-    2 key_signature: KEY pitch • accidental
+    4 key_signature: KEY pitch • accidental
 
     '#'  shift, and go to state 13
     'b'  shift, and go to state 14
@@ -207,7 +207,7 @@ State 10
 
 State 11
 
-    3 time_signature: TIME • integer '/' integer
+    5 time_signature: TIME • integer '/' integer
 
     NUM  shift, and go to state 4
 
@@ -246,14 +246,14 @@ State 15
 
 State 16
 
-    2 key_signature: KEY pitch accidental •
+    4 key_signature: KEY pitch accidental •
 
-    $default  reduce using rule 2 (key_signature)
+    $default  reduce using rule 4 (key_signature)
 
 
 State 17
 
-    3 time_signature: TIME integer • '/' integer
+    5 time_signature: TIME integer • '/' integer
 
     '/'  shift, and go to state 20
 
@@ -283,7 +283,7 @@ State 19
 
 State 20
 
-    3 time_signature: TIME integer '/' • integer
+    5 time_signature: TIME integer '/' • integer
 
     NUM  shift, and go to state 4
 
@@ -374,9 +374,9 @@ State 29
 
 State 30
 
-    3 time_signature: TIME integer '/' integer •
+    5 time_signature: TIME integer '/' integer •
 
-    $default  reduce using rule 3 (time_signature)
+    $default  reduce using rule 5 (time_signature)
 
 
 State 31
