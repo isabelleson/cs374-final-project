@@ -1,0 +1,436 @@
+Grammar
+
+    0 $accept: sheet $end
+
+    1 sheet: tempo key_signature time_signature measure_list DOUBLE_BAR
+
+    2 key_signature: KEY pitch accidental
+
+    3 time_signature: TIME integer '/' integer
+
+    4 tempo: ε
+    5      | TEMPO integer
+
+    6 measure_list: '|' measure
+    7             | measure_list '|' measure
+
+    8 measure: event_list
+
+    9 event_list: event
+   10           | event_list event
+
+   11 event: note
+   12      | rest
+
+   13 note: duration pitch accidental octave
+
+   14 rest: duration REST
+
+   15 duration: NUM
+
+   16 pitch: PITCH
+
+   17 octave: NUM
+
+   18 accidental: ε
+   19           | '#'
+   20           | 'b'
+   21           | 'n'
+
+   22 integer: NUM
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    '#' (35) 19
+    '/' (47) 3
+    'b' (98) 20
+    'n' (110) 21
+    '|' (124) 6 7
+    error (256)
+    KEY (258) 2
+    TIME (259) 3
+    TEMPO (260) 5
+    DOUBLE_BAR (261) 1
+    REST (262) 14
+    NUM <number> (263) 15 17 22
+    PITCH <pitch> (264) 16
+
+
+Nonterminals, with rules where they appear
+
+    $accept (15)
+        on left: 0
+    sheet (16)
+        on left: 1
+        on right: 0
+    key_signature (17)
+        on left: 2
+        on right: 1
+    time_signature (18)
+        on left: 3
+        on right: 1
+    tempo (19)
+        on left: 4 5
+        on right: 1
+    measure_list (20)
+        on left: 6 7
+        on right: 1 7
+    measure (21)
+        on left: 8
+        on right: 6 7
+    event_list (22)
+        on left: 9 10
+        on right: 8 10
+    event (23)
+        on left: 11 12
+        on right: 9 10
+    note (24)
+        on left: 13
+        on right: 11
+    rest (25)
+        on left: 14
+        on right: 12
+    duration (26)
+        on left: 15
+        on right: 13 14
+    pitch (27)
+        on left: 16
+        on right: 2 13
+    octave (28)
+        on left: 17
+        on right: 13
+    accidental (29)
+        on left: 18 19 20 21
+        on right: 2 13
+    integer <number> (30)
+        on left: 22
+        on right: 3 5
+
+
+State 0
+
+    0 $accept: • sheet $end
+
+    TEMPO  shift, and go to state 1
+
+    $default  reduce using rule 4 (tempo)
+
+    sheet  go to state 2
+    tempo  go to state 3
+
+
+State 1
+
+    5 tempo: TEMPO • integer
+
+    NUM  shift, and go to state 4
+
+    integer  go to state 5
+
+
+State 2
+
+    0 $accept: sheet • $end
+
+    $end  shift, and go to state 6
+
+
+State 3
+
+    1 sheet: tempo • key_signature time_signature measure_list DOUBLE_BAR
+
+    KEY  shift, and go to state 7
+
+    key_signature  go to state 8
+
+
+State 4
+
+   22 integer: NUM •
+
+    $default  reduce using rule 22 (integer)
+
+
+State 5
+
+    5 tempo: TEMPO integer •
+
+    $default  reduce using rule 5 (tempo)
+
+
+State 6
+
+    0 $accept: sheet $end •
+
+    $default  accept
+
+
+State 7
+
+    2 key_signature: KEY • pitch accidental
+
+    PITCH  shift, and go to state 9
+
+    pitch  go to state 10
+
+
+State 8
+
+    1 sheet: tempo key_signature • time_signature measure_list DOUBLE_BAR
+
+    TIME  shift, and go to state 11
+
+    time_signature  go to state 12
+
+
+State 9
+
+   16 pitch: PITCH •
+
+    $default  reduce using rule 16 (pitch)
+
+
+State 10
+
+    2 key_signature: KEY pitch • accidental
+
+    '#'  shift, and go to state 13
+    'b'  shift, and go to state 14
+    'n'  shift, and go to state 15
+
+    $default  reduce using rule 18 (accidental)
+
+    accidental  go to state 16
+
+
+State 11
+
+    3 time_signature: TIME • integer '/' integer
+
+    NUM  shift, and go to state 4
+
+    integer  go to state 17
+
+
+State 12
+
+    1 sheet: tempo key_signature time_signature • measure_list DOUBLE_BAR
+
+    '|'  shift, and go to state 18
+
+    measure_list  go to state 19
+
+
+State 13
+
+   19 accidental: '#' •
+
+    $default  reduce using rule 19 (accidental)
+
+
+State 14
+
+   20 accidental: 'b' •
+
+    $default  reduce using rule 20 (accidental)
+
+
+State 15
+
+   21 accidental: 'n' •
+
+    $default  reduce using rule 21 (accidental)
+
+
+State 16
+
+    2 key_signature: KEY pitch accidental •
+
+    $default  reduce using rule 2 (key_signature)
+
+
+State 17
+
+    3 time_signature: TIME integer • '/' integer
+
+    '/'  shift, and go to state 20
+
+
+State 18
+
+    6 measure_list: '|' • measure
+
+    NUM  shift, and go to state 21
+
+    measure     go to state 22
+    event_list  go to state 23
+    event       go to state 24
+    note        go to state 25
+    rest        go to state 26
+    duration    go to state 27
+
+
+State 19
+
+    1 sheet: tempo key_signature time_signature measure_list • DOUBLE_BAR
+    7 measure_list: measure_list • '|' measure
+
+    DOUBLE_BAR  shift, and go to state 28
+    '|'         shift, and go to state 29
+
+
+State 20
+
+    3 time_signature: TIME integer '/' • integer
+
+    NUM  shift, and go to state 4
+
+    integer  go to state 30
+
+
+State 21
+
+   15 duration: NUM •
+
+    $default  reduce using rule 15 (duration)
+
+
+State 22
+
+    6 measure_list: '|' measure •
+
+    $default  reduce using rule 6 (measure_list)
+
+
+State 23
+
+    8 measure: event_list •
+   10 event_list: event_list • event
+
+    NUM  shift, and go to state 21
+
+    $default  reduce using rule 8 (measure)
+
+    event     go to state 31
+    note      go to state 25
+    rest      go to state 26
+    duration  go to state 27
+
+
+State 24
+
+    9 event_list: event •
+
+    $default  reduce using rule 9 (event_list)
+
+
+State 25
+
+   11 event: note •
+
+    $default  reduce using rule 11 (event)
+
+
+State 26
+
+   12 event: rest •
+
+    $default  reduce using rule 12 (event)
+
+
+State 27
+
+   13 note: duration • pitch accidental octave
+   14 rest: duration • REST
+
+    REST   shift, and go to state 32
+    PITCH  shift, and go to state 9
+
+    pitch  go to state 33
+
+
+State 28
+
+    1 sheet: tempo key_signature time_signature measure_list DOUBLE_BAR •
+
+    $default  reduce using rule 1 (sheet)
+
+
+State 29
+
+    7 measure_list: measure_list '|' • measure
+
+    NUM  shift, and go to state 21
+
+    measure     go to state 34
+    event_list  go to state 23
+    event       go to state 24
+    note        go to state 25
+    rest        go to state 26
+    duration    go to state 27
+
+
+State 30
+
+    3 time_signature: TIME integer '/' integer •
+
+    $default  reduce using rule 3 (time_signature)
+
+
+State 31
+
+   10 event_list: event_list event •
+
+    $default  reduce using rule 10 (event_list)
+
+
+State 32
+
+   14 rest: duration REST •
+
+    $default  reduce using rule 14 (rest)
+
+
+State 33
+
+   13 note: duration pitch • accidental octave
+
+    '#'  shift, and go to state 13
+    'b'  shift, and go to state 14
+    'n'  shift, and go to state 15
+
+    $default  reduce using rule 18 (accidental)
+
+    accidental  go to state 35
+
+
+State 34
+
+    7 measure_list: measure_list '|' measure •
+
+    $default  reduce using rule 7 (measure_list)
+
+
+State 35
+
+   13 note: duration pitch accidental • octave
+
+    NUM  shift, and go to state 36
+
+    octave  go to state 37
+
+
+State 36
+
+   17 octave: NUM •
+
+    $default  reduce using rule 17 (octave)
+
+
+State 37
+
+   13 note: duration pitch accidental octave •
+
+    $default  reduce using rule 13 (note)
