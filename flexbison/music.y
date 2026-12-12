@@ -30,17 +30,17 @@ sheet:
     ;
 
 /* Header */
+tempo:
+      /* nothing */
+    | TEMPO integer
+    ;
+
 key_signature:
     KEY pitch accidental // accidental opt.
     ;
 
 time_signature:
     TIME integer '/' integer
-    ;
-
-tempo:
-      /* nothing */
-    | TEMPO integer
     ;
 
 /* Measures */
