@@ -1,5 +1,5 @@
-music: music.tab.c lex.yy.c
-	gcc -o music music.tab.c lex.yy.c
+music: music.tab.c lex.yy.c ast.c ast.h
+	gcc -o music music.tab.c lex.yy.c ast.c
 
 music.tab.c: music.y
 	bison -v -d music.y
