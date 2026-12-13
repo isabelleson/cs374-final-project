@@ -12,12 +12,12 @@ Grammar
     5 time_signature: TIME integer '/' integer
 
     6 measure_list: '|' measure
-    7             | measure_list '|' measure
+    7             | '|' measure measure_list
 
     8 measure: event_list
 
     9 event_list: event
-   10           | event_list event
+   10           | event event_list
 
    11 event: note
    12      | rest
@@ -65,43 +65,43 @@ Nonterminals, with rules where they appear
     sheet (16)
         on left: 1
         on right: 0
-    tempo (17)
+    tempo <node> (17)
         on left: 2 3
         on right: 1
-    key_signature (18)
+    key_signature <node> (18)
         on left: 4
         on right: 1
-    time_signature (19)
+    time_signature <node> (19)
         on left: 5
         on right: 1
-    measure_list (20)
+    measure_list <node> (20)
         on left: 6 7
         on right: 1 7
-    measure (21)
+    measure <node> (21)
         on left: 8
         on right: 6 7
-    event_list (22)
+    event_list <node> (22)
         on left: 9 10
         on right: 8 10
-    event (23)
+    event <node> (23)
         on left: 11 12
         on right: 9 10
-    note (24)
+    note <node> (24)
         on left: 13
         on right: 11
-    rest (25)
+    rest <node> (25)
         on left: 14
         on right: 12
-    duration (26)
+    duration <number> (26)
         on left: 15
         on right: 13 14
-    pitch (27)
+    pitch <pitch> (27)
         on left: 16
         on right: 4 13
-    octave (28)
+    octave <number> (28)
         on left: 17
         on right: 13
-    accidental (29)
+    accidental <pitch> (29)
         on left: 18 19 20 21
         on right: 4 13
     integer <number> (30)
@@ -261,6 +261,7 @@ State 17
 State 18
 
     6 measure_list: '|' • measure
+    7             | '|' • measure measure_list
 
     NUM  shift, and go to state 21
 
@@ -275,10 +276,8 @@ State 18
 State 19
 
     1 sheet: tempo key_signature time_signature measure_list • DOUBLE_BAR
-    7 measure_list: measure_list • '|' measure
 
     DOUBLE_BAR  shift, and go to state 28
-    '|'         shift, and go to state 29
 
 
 State 20
@@ -287,7 +286,7 @@ State 20
 
     NUM  shift, and go to state 4
 
-    integer  go to state 30
+    integer  go to state 29
 
 
 State 21
@@ -300,30 +299,36 @@ State 21
 State 22
 
     6 measure_list: '|' measure •
+    7             | '|' measure • measure_list
+
+    '|'  shift, and go to state 18
 
     $default  reduce using rule 6 (measure_list)
+
+    measure_list  go to state 30
 
 
 State 23
 
     8 measure: event_list •
-   10 event_list: event_list • event
-
-    NUM  shift, and go to state 21
 
     $default  reduce using rule 8 (measure)
-
-    event     go to state 31
-    note      go to state 25
-    rest      go to state 26
-    duration  go to state 27
 
 
 State 24
 
     9 event_list: event •
+   10           | event • event_list
+
+    NUM  shift, and go to state 21
 
     $default  reduce using rule 9 (event_list)
+
+    event_list  go to state 31
+    event       go to state 24
+    note        go to state 25
+    rest        go to state 26
+    duration    go to state 27
 
 
 State 25
@@ -360,28 +365,21 @@ State 28
 
 State 29
 
-    7 measure_list: measure_list '|' • measure
-
-    NUM  shift, and go to state 21
-
-    measure     go to state 34
-    event_list  go to state 23
-    event       go to state 24
-    note        go to state 25
-    rest        go to state 26
-    duration    go to state 27
-
-
-State 30
-
     5 time_signature: TIME integer '/' integer •
 
     $default  reduce using rule 5 (time_signature)
 
 
+State 30
+
+    7 measure_list: '|' measure measure_list •
+
+    $default  reduce using rule 7 (measure_list)
+
+
 State 31
 
-   10 event_list: event_list event •
+   10 event_list: event event_list •
 
     $default  reduce using rule 10 (event_list)
 
@@ -403,33 +401,26 @@ State 33
 
     $default  reduce using rule 18 (accidental)
 
-    accidental  go to state 35
+    accidental  go to state 34
 
 
 State 34
 
-    7 measure_list: measure_list '|' measure •
+   13 note: duration pitch accidental • octave
 
-    $default  reduce using rule 7 (measure_list)
+    NUM  shift, and go to state 35
+
+    octave  go to state 36
 
 
 State 35
-
-   13 note: duration pitch accidental • octave
-
-    NUM  shift, and go to state 36
-
-    octave  go to state 37
-
-
-State 36
 
    17 octave: NUM •
 
     $default  reduce using rule 17 (octave)
 
 
-State 37
+State 36
 
    13 note: duration pitch accidental octave •
 
