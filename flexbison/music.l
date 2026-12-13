@@ -20,27 +20,29 @@ int yycolumn = 1;
 
 %%
 
-"tempo"     { return TEMPO; }
-"key"       { return KEY; }
-"time"      { return TIME; }
+"tempo"     { printf("TEMPO"); return TEMPO; }
+"key"       { printf("KEY"); return KEY; }
+"time"      { printf("TIME"); return TIME; }
 
-[0-9]+      { yylval.number = atoi(yytext); return NUM; }
+[0-9]+      { printf("%s", yytext); yylval.number = atoi(yytext); return NUM; }
 
-"r"         { return REST; }
-[A-G]       { yylval.pitch = yytext[0]; return PITCH; }
+"r"         { printf("REST"); return REST; }
+[A-G]       { printf("%s", yytext); yylval.pitch = yytext[0]; return PITCH; }
 
-"#"         { return '#'; }
-"b"         { return 'b'; }
-"n"         { return 'n'; }
+"#"         { printf("SHARP"); return '#'; }
+"b"         { printf("FLAT"); return 'b'; }
+"n"         { printf("NATURAL"); return 'n'; }
 
-"||"        { return DOUBLE_BAR; }
-"|"         { return '|'; }
+"||"        { printf("DOUBLE_BAR\n"); return DOUBLE_BAR; }
+"|"         { printf("BAR"); return '|'; }
 
-"/"         { return '/'; }
+"/"         { printf("/"); return '/'; }
 
-\n          { yycolumn = 1; /* Reset column on newline */ }
+\n          { printf("\n"); yycolumn = 1; /* Reset column on newline */ }
 
-[ \t]+      { /* skip whitespace */ }
+[ ]         { printf(" "); }
+
+[\t]+       { /* skip whitespace */ }
 
 .           { fprintf(stderr, "unexpected character: %s\n", yytext); exit(1); }
 
