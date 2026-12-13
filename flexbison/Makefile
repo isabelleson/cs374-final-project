@@ -8,4 +8,4 @@ lex.yy.c: music.l music.tab.c
 	flex music.l
 
 clean:
-	rm -f music music.tab.c music.tab.h lex.yy.c
+	rm -f music music.tab.c music.tab.h lex.yy.c music.output
