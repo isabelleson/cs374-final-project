@@ -54,15 +54,38 @@ Internally, every valid duration `d` is converted to `16 / d` sixteenth-note uni
   Semantic error at line 1, column 28 (measure 1): measure duration is 5/4 (5 beats), expected 4/4 (4 beats)
   ```
 
-## 3. Error Recovery and Exit Status
+### Rule 5: Key Signature
+- `key <pitch>[#|b|n]` must name one of the 15 standard major key signatures:
+  - Natural / sharp keys: `C` (0), `G` (+1#), `D` (+2#), `A` (+3#), `E` (+4#), `B` (+5#), `F#` (+6#), `C#` (+7#)
+  - Flat keys: `F` (-1b), `Bb` (-2b), `Eb` (-3b), `Ab` (-4b), `Db` (-5b), `Gb` (-6b), `Cb` (-7b)
+  - A trailing natural `n` (e.g., `Cn`) is treated as unmodified.
+- Unsupported theoretical keys (such as `G#` or `Fb`) report a semantic error.
 
-- Semantic checks run during bottom-up parsing using Bison location tracking (`%locations`).
+### Rule 6: Pitch Range & Accidental Resolution
+- Each note's accidental is resolved using standard Western notation rules:
+  1. Unmarked notes inherit the active key signature's accidental for that pitch letter (e.g., `4E5` in `key Bb` resolves to `Eb5`).
+  2. Explicit accidentals (`#`, `b`, `n`) override the accidental for that pitch letter and octave for the remainder of the current measure, then reset to the key signature at the next barline `|`.
+- Resolved notes are converted to MIDI numbers via $\text{midi} = (\text{octave} + 1) \times 12 + \text{base\_semitone} + \text{accidental}$ and must lie within the standard MIDI range `[0, 127]` (`C-1` to `G9`).
+- Frequencies use 12-tone equal temperament referenced to `A4 = 440 Hz` (MIDI `69`).
+
+## 3. Audio & MIDI Compilation Semantics
+
+When compiling a valid sheet to playable audio (`.wav`) or Standard MIDI (`.mid`):
+- **Default Tempo:** When `tempo <n>` is omitted, the compiler defaults to **120 BPM**.
+- **Tempo Basis:** `tempo N` specifies quarter notes per minute, so one 16th-note unit lasts $15 / N$ seconds (`120` MIDI ticks at `480` PPQ).
+- **WAV Output:** 44.1 kHz, 16-bit signed mono PCM with click-free ADSR envelopes and selectable timbre (`--wave piano|sine|triangle|square`, defaulting to `piano`).
+- **MIDI Output:** Standard MIDI File Format 0 (`480` PPQ) encoding Set Tempo, Time Signature, Key Signature, Program Change (Acoustic Grand Piano), Note On/Off events, and End of Track.
+
+## 4. Error Recovery and Exit Status
+
+- Semantic checks run during parsing and pitch resolution using Bison location tracking (`%locations`).
 - All semantic errors across the entire sheet are collected and printed to `stderr` in a single pass rather than stopping at the first error.
+- On any syntax or semantic error, no `.wav` or `.mid` output files are written.
 - Exit status:
-  - `0` — valid syntax and all semantic checks pass.
-  - `1` — one or more syntax or semantic errors occurred.
+  - `0` — valid syntax and all semantic checks pass (and any requested audio/MIDI outputs were written).
+  - `1` — one or more syntax, semantic, CLI, or I/O errors occurred.
 
-## 4. Examples
+## 5. Examples
 
 ### Valid Sheets
 ```
@@ -79,7 +102,8 @@ key G time 6/8
 - Measure 2: `4 + 2 + 4 + 1 + 1 = 12` sixteenth-note units (`6/8`) — valid.
 
 ### Test Suite
-See `flexbison/test_cases/` for full test inputs:
+See `flexbison/test_cases/` and `flexbison/test_audio.py` for full test inputs:
 - **Valid:** `Success.txt`, `unexpected_char.txt`, `semantic_valid_mixed.txt`, `semantic_valid_6_8.txt`
-- **Semantic errors:** `semantic_measure_long.txt`, `semantic_measure_short.txt`, `semantic_bad_duration.txt`, `semantic_bad_time_sig.txt`, `semantic_bad_tempo.txt`, `semantic_multi_errors.txt`
+- **Semantic errors:** `semantic_measure_long.txt`, `semantic_measure_short.txt`, `semantic_bad_duration.txt`, `semantic_bad_time_sig.txt`, `semantic_bad_tempo.txt`, `semantic_bad_key.txt`, `semantic_bad_octave.txt`, `semantic_multi_errors.txt`
 - **Syntax errors:** `eof.txt`, `eof_past.txt`, `syntax_pitch.txt`, `temp.txt`
+- **Audio/MIDI verification:** `test_audio.py` (run automatically by `make test`)
