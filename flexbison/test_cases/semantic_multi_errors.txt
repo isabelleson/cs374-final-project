@@ -1,0 +1,2 @@
+tempo 0 key C time 3/4
+| 1C5 | 4D5 4E5 | 4F5 4G5 4A5 | 3B5 4C6 ||

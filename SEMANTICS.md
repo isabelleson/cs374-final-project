@@ -1,0 +1,85 @@
+# Semantics Specification
+
+This document defines the static semantic rules enforced by the music notation parser ([flexbison/music.y](flexbison/music.y)).
+
+## 1. Duration Encoding
+
+Durations for notes, rests, and time-signature denominators use **standard musical note-value denominators**:
+
+| Token Value | Musical Note / Rest | Whole-Note Fraction | Internal Units (16th-notes) |
+| :--- | :--- | :--- | :--- |
+| `1` | Whole | `1/1` | `16` |
+| `2` | Half | `1/2` | `8` |
+| `4` | Quarter | `1/4` | `4` |
+| `8` | Eighth | `1/8` | `2` |
+| `16` | Sixteenth | `1/16` | `1` |
+
+Internally, every valid duration `d` is converted to `16 / d` sixteenth-note units so all measure arithmetic is exact integer math with no floating-point rounding error.
+
+## 2. Semantic Rules
+
+### Rule 1: Tempo
+- `tempo <n>` is optional.
+- When present, `<n>` must be strictly positive (`n > 0`).
+- Example error: `tempo 0` reports:
+  ```
+  Semantic error at line 1, column 7: tempo must be positive (got 0)
+  ```
+
+### Rule 2: Time Signature
+- `time <num>/<den>` is required.
+- `<num>` must be strictly positive (`num > 0`).
+- `<den>` must be a valid note-value denominator (`den ∈ {1, 2, 4, 8, 16}`).
+- When valid, the expected duration of each measure is:
+  $$\text{expected\_units} = \text{num} \times \frac{16}{\text{den}}$$
+  For example:
+  - `4/4` → `4 × 4 = 16` sixteenth-note units (4 quarter-note beats)
+  - `3/4` → `3 × 4 = 12` sixteenth-note units (3 quarter-note beats)
+  - `6/8` → `6 × 2 = 12` sixteenth-note units (6 eighth-note beats)
+- If the time signature itself is invalid, measure-duration comparisons are skipped so errors do not cascade.
+
+### Rule 3: Note and Rest Durations
+- Every note (`<dur><pitch>[#|b|n]<octave>`) and rest (`<dur>r`) must have `dur ∈ {1, 2, 4, 8, 16}`.
+- Example error: `3C5` reports:
+  ```
+  Semantic error at line 1, column 28: invalid duration '3' (expected 1, 2, 4, 8, or 16)
+  ```
+
+### Rule 4: Measure Duration Balance
+- Measures are numbered starting from `1` in left-to-right order.
+- In each measure, the sum of all note and rest durations (in 16th-note units) must equal `expected_units`.
+- If a measure contains an invalid duration (Rule 3), its duration balance check is skipped to avoid duplicate cascading errors for the same measure.
+- On mismatch, the parser reports the measure's start location, 1-based measure number, actual duration (as a reduced fraction of a whole note and in beats of the time signature), and expected duration:
+  ```
+  Semantic error at line 1, column 28 (measure 1): measure duration is 5/4 (5 beats), expected 4/4 (4 beats)
+  ```
+
+## 3. Error Recovery and Exit Status
+
+- Semantic checks run during bottom-up parsing using Bison location tracking (`%locations`).
+- All semantic errors across the entire sheet are collected and printed to `stderr` in a single pass rather than stopping at the first error.
+- Exit status:
+  - `0` — valid syntax and all semantic checks pass.
+  - `1` — one or more syntax or semantic errors occurred.
+
+## 4. Examples
+
+### Valid Sheets
+```
+tempo 120 key Bb time 4/4 | 4Cn5 4Db5 4E5 4r | 4F5 2G#5 4A5 ||
+```
+- Measure 1: `4 + 4 + 4 + 4 = 16` sixteenth-note units (`4/4`) — valid.
+- Measure 2: `4 + 8 + 4 = 16` sixteenth-note units (`4/4`) — valid.
+
+```
+key G time 6/8
+| 8G4 8A4 8B4 8C5 8D5 8r | 4E5 8F#5 4G5 16A5 16B5 ||
+```
+- Measure 1: `6 × 2 = 12` sixteenth-note units (`6/8`) — valid.
+- Measure 2: `4 + 2 + 4 + 1 + 1 = 12` sixteenth-note units (`6/8`) — valid.
+
+### Test Suite
+See `flexbison/test_cases/` for full test inputs:
+- **Valid:** `Success.txt`, `unexpected_char.txt`, `semantic_valid_mixed.txt`, `semantic_valid_6_8.txt`
+- **Semantic errors:** `semantic_measure_long.txt`, `semantic_measure_short.txt`, `semantic_bad_duration.txt`, `semantic_bad_time_sig.txt`, `semantic_bad_tempo.txt`, `semantic_multi_errors.txt`
+- **Syntax errors:** `eof.txt`, `eof_past.txt`, `syntax_pitch.txt`, `temp.txt`

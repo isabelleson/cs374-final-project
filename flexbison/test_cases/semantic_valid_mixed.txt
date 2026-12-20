@@ -1,0 +1,2 @@
+tempo 100 key C time 4/4
+| 1C5 | 2D5 2r | 4E5 8F5 8G5 4A5 16B5 16C6 16D6 16r ||

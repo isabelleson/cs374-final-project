@@ -1,0 +1,1 @@
+tempo 0 key C time 4/4 | 4C5 4D5 4E5 4F5 ||

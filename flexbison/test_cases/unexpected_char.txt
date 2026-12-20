@@ -1,2 +1,2 @@
 tempo 120 key Bb time 4/4 
-| 1Cn5 1Db5 1E5 1r | 1F5 2G#5 1A5 ||
+| 4Cn5 4Db5 4E5 4r | 4F5 2G#5 4A5 ||

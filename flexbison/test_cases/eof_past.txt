@@ -1,1 +1,1 @@
-tempo 120 key Bb time 4/4 | 1C5 1D5 1E5 1r | 1F5 2G5 1A5 ||1Dn 1En 1F#
+tempo 120 key Bb time 4/4 | 4C5 4D5 4E5 4r | 4F5 2G5 4A5 ||4Dn 4En 4F#
