@@ -1,4 +1,16 @@
+# Build outputs
+build/
+*.o
+lex.yy.c
+music.tab.c
+music.tab.h
+music.output
+
 # Compiled audio outputs
 *.wav
 *.mid
 *.midi
+
+# Python cache
+__pycache__/
+*.pyc
