@@ -10,9 +10,12 @@ import tempfile
 import wave
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-MUSIC_BIN = ROOT / "music"
-TEST_CASES = ROOT / "test_cases"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MUSIC_BIN = REPO_ROOT / "build" / "music"
+VALID_DIR = REPO_ROOT / "tests" / "valid"
+SYNTAX_ERR_DIR = REPO_ROOT / "tests" / "syntax_errors"
+SEMANTIC_ERR_DIR = REPO_ROOT / "tests" / "semantic_errors"
+EXAMPLES_DIR = REPO_ROOT / "examples"
 
 
 def run_music(args, stdin_text=None):
@@ -144,7 +147,7 @@ def test_success_wav_and_midi(tmpdir):
 
     res = run_music([
         "-q",
-        str(TEST_CASES / "Success.txt"),
+        str(VALID_DIR / "success.mus"),
         "--wav", str(wav_path),
         "--midi", str(mid_path),
         "--wave", "sine",
@@ -203,7 +206,7 @@ def test_default_tempo_and_6_8(tmpdir):
 
     res = run_music([
         "-q",
-        str(TEST_CASES / "semantic_valid_6_8.txt"),
+        str(VALID_DIR / "compound_6_8.mus"),
         "--wav", str(wav_path),
         "--midi", str(mid_path),
     ])
@@ -226,7 +229,7 @@ def test_mixed_durations_tempo_100(tmpdir):
 
     res = run_music([
         "-q",
-        str(TEST_CASES / "semantic_valid_mixed.txt"),
+        str(VALID_DIR / "mixed_durations.mus"),
         "--wav", str(wav_path),
         "--midi", str(mid_path),
     ])
@@ -274,7 +277,7 @@ def test_waveforms_and_cli_modes(tmpdir):
     wave_samples = {}
     for w in ("piano", "sine", "triangle", "square"):
         out = tmpdir / f"wave_{w}.wav"
-        res = run_music(["-q", str(TEST_CASES / "Success.txt"), "-o", str(out), "--wave", w])
+        res = run_music(["-q", str(VALID_DIR / "success.mus"), "-o", str(out), "--wave", w])
         assert res.returncode == 0, f"Waveform {w} failed: {res.stderr}"
         _, samples = read_wav_samples(out)
         assert rms(samples[:22050]) > 2000, f"Waveform {w} too quiet"
@@ -286,8 +289,8 @@ def test_waveforms_and_cli_modes(tmpdir):
     assert wave_samples["triangle"] != wave_samples["square"]
 
     # Positional input auto-names <stem>.wav
-    inp = tmpdir / "my_song.txt"
-    inp.write_text((TEST_CASES / "Success.txt").read_text())
+    inp = tmpdir / "my_song.mus"
+    inp.write_text((VALID_DIR / "success.mus").read_text())
     res = run_music(["-q", str(inp)])
     assert res.returncode == 0, f"Auto-name failed: {res.stderr}"
     auto_wav = tmpdir / "my_song.wav"
@@ -300,12 +303,24 @@ def test_waveforms_and_cli_modes(tmpdir):
     assert mid_out.read_bytes()[:4] == b"MThd"
 
 
+def test_examples_compile(tmpdir):
+    for ex in sorted(EXAMPLES_DIR.glob("*.mus")):
+        wav_out = tmpdir / f"{ex.stem}.wav"
+        mid_out = tmpdir / f"{ex.stem}.mid"
+        res = run_music(["-q", str(ex), "--wav", str(wav_out), "--midi", str(mid_out)])
+        assert res.returncode == 0, f"Example {ex.name} failed: {res.stderr}"
+        params, _ = read_wav_samples(wav_out)
+        assert params.nframes > 0
+        mid = parse_midi(mid_out)
+        assert len(mid["notes"]) > 0
+
+
 def test_errors_produce_no_output(tmpdir):
     bad_cases = [
-        TEST_CASES / "semantic_measure_long.txt",
-        TEST_CASES / "syntax_pitch.txt",
-        TEST_CASES / "semantic_bad_key.txt",
-        TEST_CASES / "semantic_bad_octave.txt",
+        SEMANTIC_ERR_DIR / "measure_long.mus",
+        SYNTAX_ERR_DIR / "invalid_pitch.mus",
+        SEMANTIC_ERR_DIR / "bad_key.mus",
+        SEMANTIC_ERR_DIR / "bad_octave.mus",
     ]
     for case in bad_cases:
         wav_out = tmpdir / f"{case.stem}.wav"
@@ -323,6 +338,7 @@ def main():
         test_mixed_durations_tempo_100,
         test_measure_accidental_carryover_and_reset,
         test_waveforms_and_cli_modes,
+        test_examples_compile,
         test_errors_produce_no_output,
     ]
     with tempfile.TemporaryDirectory() as td:

@@ -1,6 +1,6 @@
 # Semantics Specification
 
-This document defines the static semantic rules enforced by the music notation parser ([flexbison/music.y](flexbison/music.y)).
+This document defines the static semantic rules enforced by the music notation parser ([src/music.y](../src/music.y)) and IR pitch resolver ([src/ir.c](../src/ir.c)).
 
 ## 1. Duration Encoding
 
@@ -102,8 +102,9 @@ key G time 6/8
 - Measure 2: `4 + 2 + 4 + 1 + 1 = 12` sixteenth-note units (`6/8`) — valid.
 
 ### Test Suite
-See `flexbison/test_cases/` and `flexbison/test_audio.py` for full test inputs:
-- **Valid:** `Success.txt`, `unexpected_char.txt`, `semantic_valid_mixed.txt`, `semantic_valid_6_8.txt`
-- **Semantic errors:** `semantic_measure_long.txt`, `semantic_measure_short.txt`, `semantic_bad_duration.txt`, `semantic_bad_time_sig.txt`, `semantic_bad_tempo.txt`, `semantic_bad_key.txt`, `semantic_bad_octave.txt`, `semantic_multi_errors.txt`
-- **Syntax errors:** `eof.txt`, `eof_past.txt`, `syntax_pitch.txt`, `temp.txt`
-- **Audio/MIDI verification:** `test_audio.py` (run automatically by `make test`)
+See `tests/` for the full categorized test suite (auto-discovered by `make test`):
+- **Valid (`tests/valid/`):** `success.mus`, `multiline.mus`, `mixed_durations.mus`, `compound_6_8.mus`
+- **Examples (`examples/`):** `ode_to_joy.mus`, `twinkle.mus`
+- **Semantic errors (`tests/semantic_errors/`):** `measure_long.mus`, `measure_short.mus`, `bad_duration.mus`, `bad_time_sig.mus`, `bad_tempo.mus`, `bad_key.mus`, `bad_octave.mus`, `multi_errors.mus`
+- **Syntax errors (`tests/syntax_errors/`):** `missing_double_bar.mus`, `trailing_tokens.mus`, `invalid_pitch.mus`, `invalid_tempo_token.mus`
+- **Audio/MIDI verification:** `tests/test_audio.py` (run automatically by `make test`)
