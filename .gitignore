@@ -1,0 +1,4 @@
+# Compiled audio outputs
+*.wav
+*.mid
+*.midi
